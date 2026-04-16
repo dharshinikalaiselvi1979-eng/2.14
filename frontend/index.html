@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Gym Tracker</title>
+</head>
+<body>
+
+<h1>Gym Set Tracker</h1>
+
+<form id="form">
+  <input id="exercise" placeholder="Exercise" required />
+  <input id="weight" type="number" placeholder="Weight" required />
+  <input id="reps" type="number" placeholder="Reps" required />
+  <input id="date" type="date" required />
+  <button>Add</button>
+</form>
+
+<h2>History</h2>
+<ul id="list"></ul>
+
+<script>
+const API = "http://localhost:3000";
+
+/* LOAD */
+async function load() {
+  const res = await fetch(API + "/items");
+  const data = await res.json();
+
+  list.innerHTML = "";
+
+  data.forEach(item => {
+    const li = document.createElement("li");
+
+    li.innerHTML = `
+      ${item.exercise} - ${item.weight}kg - ${item.reps} reps - ${item.date}
+      <button onclick="del(${item.id})">Delete</button>
+      <button onclick="edit(${item.id})">Edit</button>
+    `;
+
+    list.appendChild(li);
+  });
+}
+
+/* CREATE */
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  await fetch(API + "/items", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      exercise: exercise.value,
+      weight: weight.value,
+      reps: reps.value,
+      date: date.value
+    })
+  });
+
+  form.reset();
+  load();
+});
+
+/* DELETE */
+async function del(id) {
+  await fetch(API + "/items/" + id, { method: "DELETE" });
+  load();
+}
+
+/* UPDATE */
+async function edit(id) {
+  const exercise = prompt("exercise");
+  const weight = prompt("weight");
+  const reps = prompt("reps");
+  const date = prompt("date");
+
+  await fetch(API + "/items/" + id, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ exercise, weight, reps, date })
+  });
+
+  load();
+}
+
+load();
+</script>
+
+</body>
+</html>
